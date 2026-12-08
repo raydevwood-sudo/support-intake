@@ -1,0 +1,29 @@
+name: Support request
+description: Submit a support request to the appropriate project's triage board.
+title: "[Support]: "
+body:
+  - type: dropdown
+    id: project
+    attributes:
+      label: Project
+      description: Select the project you need help with.
+      options:
+        - my-rides
+    validations:
+      required: true
+  - type: dropdown
+    id: organization
+    attributes:
+      label: Organization
+      description: Select your organization.
+      options:
+        - Sidney CWAS
+    validations:
+      required: true
+  - type: textarea
+    id: request
+    attributes:
+      label: Support request
+      description: Describe the problem, steps to reproduce it, and what you expected to happen. Do not include passwords or other secrets.
+    validations:
+      required: true

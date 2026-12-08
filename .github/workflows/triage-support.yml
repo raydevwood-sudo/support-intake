@@ -1,0 +1,80 @@
+name: Triage support request
+
+on:
+  issues:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Route intake issue to project triage
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        env:
+          MY_RIDES_PROJECT_ID: ${{ vars.MY_RIDES_PROJECT_ID }}
+        with:
+          github-token: ${{ secrets.PROJECTS_TOKEN }}
+          script: |
+            const body = context.payload.issue.body || '';
+            const project = body.match(/^### Project\r?\n\r?\n([^\r\n]+)/m)?.[1];
+            if (project !== 'my-rides') {
+              core.info('Not a supported project intake issue; skipping.');
+              return;
+            }
+            const organization = body.match(/^### Organization\r?\n\r?\n([^\r\n]+)/m)?.[1];
+            if (organization !== 'Sidney CWAS') {
+              throw new Error('my-rides support requests must select Sidney CWAS.');
+            }
+            const projectId = process.env.MY_RIDES_PROJECT_ID;
+            if (!projectId) {
+              throw new Error('Configure the MY_RIDES_PROJECT_ID repository variable.');
+            }
+            const result = await github.graphql(`
+              query($projectId: ID!) {
+                node(id: $projectId) {
+                  ... on ProjectV2 {
+                    fields(first: 100) {
+                      nodes {
+                        ... on ProjectV2SingleSelectField {
+                          id
+                          name
+                          options { id name }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            `, { projectId });
+            const status = result.node?.fields?.nodes.find(field => field?.name === 'Status');
+            const triage = status?.options.find(option => option.name === 'Triage');
+            if (!triage) {
+              throw new Error('The configured project must have a Status field with a Triage option.');
+            }
+            const added = await github.graphql(`
+              mutation($projectId: ID!, $contentId: ID!) {
+                addProjectV2ItemById(input: { projectId: $projectId, contentId: $contentId }) {
+                  item { id }
+                }
+              }
+            `, { projectId, contentId: context.payload.issue.node_id });
+            await github.graphql(`
+              mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $optionId: String!) {
+                updateProjectV2ItemFieldValue(input: {
+                  projectId: $projectId,
+                  itemId: $itemId,
+                  fieldId: $fieldId,
+                  value: { singleSelectOptionId: $optionId }
+                }) {
+                  projectV2Item { id }
+                }
+              }
+            `, {
+              projectId,
+              itemId: added.addProjectV2ItemById.item.id,
+              fieldId: status.id,
+              optionId: triage.id
+            });
+            core.info('Added the my-rides support request to Triage.');
