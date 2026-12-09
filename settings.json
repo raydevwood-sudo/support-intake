@@ -1,0 +1,55 @@
+{
+  "companyName": "My Rides Support Intake",
+  "auth": {
+    "mode": "github_oauth",
+    "oauthProxyUrl": "https://your-oauth-worker.your-subdomain.workers.dev",
+    "clientId": "YOUR_GITHUB_OAUTH_APP_CLIENT_ID",
+    "scope": "public_repo read:org project"
+  },
+  "users": {
+    "admin": {
+      "name": "Raymond Wood",
+      "role": "Owner / Admin"
+    },
+    "agents": [
+      {
+        "name": "Suzy Sylvester",
+        "organizationId": "sidney-cwas"
+      }
+    ]
+  },
+  "organizations": [
+    {
+      "id": "sidney-cwas",
+      "name": "Sidney CWAS",
+      "label": "org:sidney-cwas"
+    }
+  ],
+  "projects": [
+    {
+      "id": "my-rides",
+      "name": "My Rides",
+      "repoOwner": "your-github-org-or-user",
+      "repoName": "my-rides-repo",
+      "defaultLabels": ["triage"],
+      "projectV2": {
+        "enabled": true,
+        "ownerLogin": "your-github-org-or-user",
+        "projectNumber": 1,
+        "statusFieldName": "Status",
+        "triageOptionName": "Triage"
+      },
+      "applications": [
+        "My Rides (client)",
+        "Pilot",
+        "Scheduler",
+        "Manager",
+        "Waiver (client)",
+        "Pilot Waiver",
+        "Valid Waivers",
+        "Waiver Upload",
+        "Other"
+      ]
+    }
+  ]
+}

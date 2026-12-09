@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Rides — 1st Line Support Intake</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+  <div class="max-w-3xl mx-auto px-4 py-10">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-800">
+      <div>
+        <p class="text-xs uppercase tracking-wider text-indigo-400 font-semibold" id="brand-name">My Rides Support Intake</p>
+        <h1 class="text-2xl font-bold text-white mt-1">Submit 1st Line IT Ticket</h1>
+        <p class="text-sm text-slate-400 mt-1">Routes directly to the My Rides repository &amp; project board under Triage.</p>
+      </div>
+
+      <!-- Auth Status / Sign-in Controls -->
+      <div id="auth-panel" class="flex items-center gap-3">
+        <button
+          id="login-btn"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-sm font-medium text-white transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+          Sign in with GitHub
+        </button>
+
+        <div id="user-badge" class="hidden items-center gap-2.5 bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5">
+          <img id="user-avatar" src="" alt="Agent avatar" class="w-6 h-6 rounded-full" />
+          <span id="user-login" class="text-sm font-medium text-slate-200"></span>
+          <button
+            id="logout-btn"
+            type="button"
+            class="text-xs text-slate-400 hover:text-rose-400 ml-1 cursor-pointer"
+          >
+            Sign out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Notice Banner -->
+    <div id="auth-notice" class="mt-6 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+      Please sign in with your GitHub account above before submitting a support ticket.
+    </div>
+
+    <!-- Alert Box -->
+    <div id="status-alert" class="hidden mt-6 rounded-xl border px-4 py-3.5 text-sm"></div>
+
+    <!-- Intake Form -->
+    <form id="ticket-form" class="mt-6 space-y-6 bg-slate-900/70 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <!-- Organization & Project -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div>
+          <label for="organization" class="block text-sm font-medium text-slate-200 mb-1.5">
+            Agent's Organization <span class="text-rose-400">*</span>
+          </label>
+          <select
+            id="organization"
+            name="organization"
+            required
+            class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 px-3.5 py-2.5 text-sm text-white outline-none"
+          >
+            <option value="">Select organization...</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="project" class="block text-sm font-medium text-slate-200 mb-1.5">
+            Project <span class="text-rose-400">*</span>
+          </label>
+          <select
+            id="project"
+            name="project"
+            required
+            class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 px-3.5 py-2.5 text-sm text-white outline-none"
+          >
+            <option value="">Select project...</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Application / Function (Cascading + Custom Other Input) -->
+      <div class="space-y-4">
+        <div>
+          <label for="application" class="block text-sm font-medium text-slate-200 mb-1.5">
+            Application or Function <span class="text-rose-400">*</span>
+          </label>
+          <select
+            id="application"
+            name="application"
+            required
+            disabled
+            class="w-full rounded-lg bg-slate-950 border border-slate-700 disabled:opacity-50 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 px-3.5 py-2.5 text-sm text-white outline-none"
+          >
+            <option value="">Select a project first...</option>
+          </select>
+          <p id="target-repo-preview" class="text-xs text-slate-400 mt-1.5">
+            Target repository: <span class="text-slate-300 font-mono">—</span>
+          </p>
+        </div>
+
+        <div id="other-app-wrapper" class="hidden">
+          <label for="otherApplication" class="block text-sm font-medium text-slate-200 mb-1.5">
+            Specify Other Application or Function <span class="text-rose-400">*</span>
+          </label>
+          <input
+            id="otherApplication"
+            name="otherApplication"
+            type="text"
+            placeholder="e.g., Dispatch Export CSV or SMS Reminders"
+            class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+          />
+        </div>
+      </div>
+
+      <hr class="border-slate-800" />
+
+      <!-- Agent Contact Info -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div>
+          <label for="agentName" class="block text-sm font-medium text-slate-200 mb-1.5">
+            Agent Name <span class="text-rose-400">*</span>
+          </label>
+          <input
+            id="agentName"
+            name="agentName"
+            type="text"
+            required
+            placeholder="Suzy Sylvester"
+            class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="agentEmail" class="block text-sm font-medium text-slate-200 mb-1.5">
+            Agent Email <span class="text-rose-400">*</span>
+          </label>
+          <input
+            id="agentEmail"
+            name="agentEmail"
+            type="email"
+            required
+            placeholder="suzy@sidneycwas.org"
+            class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="agentPhone" class="block text-sm font-medium text-slate-200 mb-1.5">
+            Agent Phone <span class="text-rose-400">*</span>
+          </label>
+          <input
+            id="agentPhone"
+            name="agentPhone"
+            type="tel"
+            required
+            placeholder="+1 (250) 555-0199"
+            class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+          />
+        </div>
+      </div>
+
+      <hr class="border-slate-800" />
+
+      <!-- Ticket Details -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div class="sm:col-span-2">
+          <label for="summary" class="block text-sm font-medium text-slate-200 mb-1.5">
+            Issue Summary <span class="text-rose-400">*</span>
+          </label>
+          <input
+            id="summary"
+            name="summary"
+            type="text"
+            required
+            placeholder="Pilot waiver not appearing under Valid Waivers"
+            class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="severity" class="block text-sm font-medium text-slate-200 mb-1.5">
+            Reported Severity
+          </label>
+          <select
+            id="severity"
+            name="severity"
+            class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 px-3.5 py-2.5 text-sm text-white outline-none"
+          >
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Critical">Critical</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="description" class="block text-sm font-medium text-slate-200 mb-1.5">
+          Description &amp; Reproduction Steps <span class="text-rose-400">*</span>
+        </label>
+        <textarea
+          id="description"
+          name="description"
+          rows="5"
+          required
+          placeholder="Include error messages, affected client/pilot/ride, timestamps, and steps observed by 1st line..."
+          class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+        ></textarea>
+      </div>
+
+      <!-- Submit -->
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button
+          type="reset"
+          class="rounded-lg border border-slate-700 hover:bg-slate-800 px-4 py-2.5 text-sm font-medium text-slate-300 transition cursor-pointer"
+        >
+          Clear
+        </button>
+        <button
+          id="submit-btn"
+          type="submit"
+          disabled
+          class="inline-flex items-center justify-center rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed px-5 py-2.5 text-sm font-semibold text-white transition cursor-pointer"
+        >
+          Create Ticket Issue
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
