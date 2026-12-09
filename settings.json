@@ -2,8 +2,8 @@
   "companyName": "My Rides Support Intake",
   "auth": {
     "mode": "github_oauth",
-    "oauthProxyUrl": "https://your-oauth-worker.your-subdomain.workers.dev",
-    "clientId": "YOUR_GITHUB_OAUTH_APP_CLIENT_ID",
+    "oauthProxyUrl": "https://support-intake-oauth-proxy.raydevwood.workers.dev",
+    "clientId": "Ov23liAjI7m1gM0JiDHF",
     "scope": "public_repo read:org project"
   },
   "users": {
