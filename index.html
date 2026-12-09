@@ -200,18 +200,58 @@
         </div>
       </div>
 
+      <!-- Description + Formatting + Inline Image Attachments -->
       <div>
-        <label for="description" class="block text-sm font-medium text-slate-200 mb-1.5">
-          Description &amp; Reproduction Steps <span class="text-rose-400">*</span>
-        </label>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <label for="description" class="block text-sm font-medium text-slate-200">
+            Description &amp; Reproduction Steps <span class="text-rose-400">*</span>
+          </label>
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              data-fmt="bold"
+              class="px-2.5 py-1 text-xs font-bold rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+              title="Bold"
+            >B</button>
+            <button
+              type="button"
+              data-fmt="italic"
+              class="px-2.5 py-1 text-xs italic rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+              title="Italic"
+            >I</button>
+            <button
+              type="button"
+              data-fmt="code"
+              class="px-2.5 py-1 text-xs font-mono rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+              title="Inline code"
+            >&lt;/&gt;</button>
+            <label
+              for="imageUpload"
+              class="px-2.5 py-1 text-xs font-medium rounded bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 cursor-pointer"
+            >
+              + Insert Image
+            </label>
+            <input
+              id="imageUpload"
+              type="file"
+              accept="image/*"
+              multiple
+              class="hidden"
+            />
+          </div>
+        </div>
+
         <textarea
           id="description"
           name="description"
-          rows="5"
+          rows="6"
           required
-          placeholder="Include error messages, affected client/pilot/ride, timestamps, and steps observed by 1st line..."
+          placeholder="Describe the issue and steps. You can also paste (Ctrl+V / Cmd+V) or click '+ Insert Image' to attach screenshots inline."
           class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
         ></textarea>
+
+        <!-- Staged Inline Image Previews -->
+        <div id="attachments-list" class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
       </div>
 
       <!-- Submit -->
