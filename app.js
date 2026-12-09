@@ -5,6 +5,7 @@ const STATE_STORAGE_KEY = "support_intake_oauth_state";
 let settings = null;
 let ghToken = sessionStorage.getItem(TOKEN_STORAGE_KEY) || null;
 let ghUser = JSON.parse(sessionStorage.getItem(USER_STORAGE_KEY) || "null");
+let stagedImages = []; // { id, name, mimeType, dataUrl, base64 }
 
 const els = {
   brandName: document.getElementById("brand-name"),
@@ -22,6 +23,9 @@ const els = {
   otherAppWrapper: document.getElementById("other-app-wrapper"),
   otherAppInput: document.getElementById("otherApplication"),
   targetRepoPreview: document.querySelector("#target-repo-preview span"),
+  descriptionInput: document.getElementById("description"),
+  imageUploadInput: document.getElementById("imageUpload"),
+  attachmentsList: document.getElementById("attachments-list"),
   submitBtn: document.getElementById("submit-btn"),
 };
 
@@ -126,7 +130,7 @@ function startGitHubLogin() {
 
   const redirectUri = `${window.location.origin}${window.location.pathname}`;
   const authUrl = new URL("https://github.com/login/oauth/authorize");
-  authUrl.searchParams.set("client_id", settings.auth.clientId);
+  authUrl.searchParams.set("client_id", settings.auth.clientId.trim());
   authUrl.searchParams.set("redirect_uri", redirectUri);
   authUrl.searchParams.set("scope", settings.auth.scope || "public_repo project");
   authUrl.searchParams.set("state", state);
@@ -210,6 +214,70 @@ function handleProjectChange() {
   syncOtherApplicationInput();
 }
 
+function applyFormatting(type) {
+  const ta = els.descriptionInput;
+  const start = ta.selectionStart ?? ta.value.length;
+  const end = ta.selectionEnd ?? ta.value.length;
+  const selected = ta.value.slice(start, end) || "text";
+
+  const wrappers = {
+    bold: ["**", "**"],
+    italic: ["*", "*"],
+    code: ["`", "`"],
+  };
+  const [prefix, suffix] = wrappers[type] || ["", ""];
+  const replacement = `${prefix}${selected}${suffix}`;
+
+  ta.value = `${ta.value.slice(0, start)}${replacement}${ta.value.slice(end)}`;
+  ta.focus();
+  ta.setSelectionRange(start + prefix.length, start + prefix.length + selected.length);
+}
+
+function renderStagedImages() {
+  els.attachmentsList.innerHTML = "";
+  stagedImages.forEach((img) => {
+    const card = document.createElement("div");
+    card.className = "relative group rounded-lg border border-slate-700 bg-slate-950 p-2";
+    card.innerHTML = `
+      <img src="${img.dataUrl}" alt="${escapeHtml(img.name)}" class="h-24 w-full object-cover rounded" />
+      <p class="text-[11px] text-slate-400 truncate mt-1.5">${escapeHtml(img.name)}</p>
+      <button
+        type="button"
+        data-remove-img="${img.id}"
+        class="mt-1 text-[11px] text-rose-400 hover:underline cursor-pointer"
+      >Remove</button>
+    `;
+    els.attachmentsList.appendChild(card);
+  });
+}
+
+function stageImageFiles(fileList) {
+  Array.from(fileList || []).forEach((file) => {
+    if (!file.type.startsWith("image/")) return;
+    if (file.size > 3 * 1024 * 1024) {
+      showAlert("error", `Image "${escapeHtml(file.name)}" exceeds 3 MB.`);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      const base64 = dataUrl.split(",")[1] || "";
+      const id = crypto.randomUUID();
+      const safeName = (file.name || `screenshot-${Date.now()}.png`).replace(/[^a-zA-Z0-9._-]/g, "_");
+      stagedImages.push({
+        id,
+        name: safeName,
+        mimeType: file.type,
+        dataUrl,
+        base64,
+      });
+      renderStagedImages();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 async function ghRest(path, options = {}) {
   const res = await fetch(`https://api.github.com${path}`, {
     ...options,
@@ -225,6 +293,30 @@ async function ghRest(path, options = {}) {
     throw new Error(data.message || `GitHub API error (${res.status})`);
   }
   return data;
+}
+
+async function uploadImagesToRepo(projectCfg) {
+  if (!stagedImages.length) return [];
+  const dateStamp = new Date().toISOString().slice(0, 10);
+  const uploaded = [];
+
+  for (const img of stagedImages) {
+    const filePath = `ticket-attachments/${dateStamp}/${Date.now()}-${img.name}`;
+    const result = await ghRest(`/repos/${projectCfg.repoOwner}/${projectCfg.repoName}/contents/${filePath}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        message: `chore: attach ${img.name} for support ticket`,
+        content: img.base64,
+      }),
+    });
+    const downloadUrl = result.content?.download_url || `https://raw.githubusercontent.com/${projectCfg.repoOwner}/${projectCfg.repoName}/HEAD/${filePath}`;
+    uploaded.push({
+      name: img.name,
+      url: downloadUrl,
+    });
+  }
+
+  return uploaded;
 }
 
 async function ghGraphQL(query, variables) {
@@ -366,7 +458,7 @@ async function handleSubmit(e) {
   const agentPhone = document.getElementById("agentPhone").value.trim();
   const summary = document.getElementById("summary").value.trim();
   const severity = document.getElementById("severity").value;
-  const description = document.getElementById("description").value.trim();
+  const description = els.descriptionInput.value.trim();
 
   if (!org || !project || !selectedApp) {
     showAlert("error", "Please select an organization, project, and application/function.");
@@ -386,12 +478,22 @@ async function handleSubmit(e) {
   hideAlert();
 
   try {
+    const uploadedImages = await uploadImagesToRepo(project);
+
     const labels = Array.from(
       new Set([
         ...(project.defaultLabels || ["triage"]),
         org.label || `org:${org.id}`,
       ])
     );
+
+    const imageMarkdownSection = uploadedImages.length
+      ? [
+          ``,
+          `### Attached Screenshots`,
+          ...uploadedImages.map((img) => `![${img.name}](${img.url})`),
+        ]
+      : [];
 
     const issueTitle = `[${org.name}] [${resolvedApplication}] ${summary}`;
     const issueBody = [
@@ -410,6 +512,7 @@ async function handleSubmit(e) {
       ``,
       `### Description & Reproduction Steps`,
       description,
+      ...imageMarkdownSection,
     ].join("\n");
 
     const createdIssue = await ghRest(`/repos/${project.repoOwner}/${project.repoName}/issues`, {
@@ -427,6 +530,9 @@ async function handleSubmit(e) {
     } catch (boardErr) {
       boardMessage = `Issue created, but project board placement needs attention: ${boardErr.message}`;
     }
+
+    stagedImages = [];
+    renderStagedImages();
 
     showAlert(
       "success",
@@ -463,6 +569,32 @@ async function init() {
     showAlert("error", `Initialization error: ${escapeHtml(err.message)}`);
   }
 }
+
+document.querySelectorAll("[data-fmt]").forEach((btn) => {
+  btn.addEventListener("click", () => applyFormatting(btn.dataset.fmt));
+});
+
+els.imageUploadInput.addEventListener("change", (e) => {
+  stageImageFiles(e.target.files);
+  e.target.value = "";
+});
+
+els.descriptionInput.addEventListener("paste", (e) => {
+  const imageFiles = Array.from(e.clipboardData?.items || [])
+    .filter((item) => item.kind === "file" && item.type.startsWith("image/"))
+    .map((item) => item.getAsFile())
+    .filter(Boolean);
+  if (imageFiles.length) {
+    stageImageFiles(imageFiles);
+  }
+});
+
+els.attachmentsList.addEventListener("click", (e) => {
+  const removeId = e.target.dataset.removeImg;
+  if (!removeId) return;
+  stagedImages = stagedImages.filter((img) => img.id !== removeId);
+  renderStagedImages();
+});
 
 els.loginBtn.addEventListener("click", startGitHubLogin);
 els.logoutBtn.addEventListener("click", logout);
