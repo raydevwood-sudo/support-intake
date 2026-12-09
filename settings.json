@@ -29,12 +29,12 @@
     {
       "id": "my-rides",
       "name": "My Rides",
-      "repoOwner": "your-github-org-or-user",
-      "repoName": "my-rides-repo",
+      "repoOwner": "raydevwood-sudo",
+      "repoName": "my-rides",
       "defaultLabels": ["triage"],
       "projectV2": {
         "enabled": true,
-        "ownerLogin": "your-github-org-or-user",
+        "ownerLogin": "raydevwood-sudo",
         "projectNumber": 1,
         "statusFieldName": "Status",
         "triageOptionName": "Triage"
